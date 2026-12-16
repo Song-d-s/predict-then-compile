@@ -168,7 +168,7 @@ A policy is plain YAML. This is a rule from the bundled `illustrative-v1` policy
   then: Abstain / Block
 ```
 
-Both the policy and the risk record are validated and fail closed. An invalid record raises `ValueError` instead of silently matching no rule and returning the default. Policy loading is strictly validated: a rule outcome missing from `priority`, an unknown label (such as a typo like `Financial/Assets`), a misspelled key, or duplicate rule ids all raise an error that lists every problem, instead of silently producing an inert rule.
+Both the policy and the risk record are validated and fail closed. An invalid record raises `ValueError` instead of silently matching no rule and returning the default. Policy loading is strictly validated: a rule outcome missing from `priority`, an unknown label (such as a typo like `Financial/Assets`), a misspelled key, or duplicate rule ids all raise an error that lists every problem, instead of silently producing an inert rule. See the [policy file reference](docs/POLICY_FORMAT.md) for every top-level key, rule condition, speech-act gate option, and taxonomy label.
 
 ## How it compares
 
@@ -193,6 +193,7 @@ Predict-then-Compile is complementary to the others: a classifier or LLM judge c
 | `policies/enterprise-strict-demo.yaml` | Hypothetical alternative policy from the preprint's policy-swap experiment. It is an alternative, not a strictly stricter policy |
 | `examples/` | Offline examples: policy swap, gating tool calls, and integrations with NeMo Guardrails, LangChain/LangGraph and MCP |
 | `docs/QUICKSTART.md` | 5-minute quickstart: write a policy, compile a decision, swap the policy, see it fail closed |
+| `docs/POLICY_FORMAT.md` | Policy file reference: top-level keys, rule conditions, `speech_act_gate`, and taxonomy labels |
 | `tests/` | Unit tests for compilation, priority, fail-closed behavior, and strict validation |
 | `baseline_tfidf.py`, `llm_head.py`, `run_gemini_dev.py` | Research perception heads and runners for the preprint case study |
 | `hf-space/`, `hf-space-static/` | Browser demo |
@@ -233,11 +234,13 @@ pytest
 
 ## Contributors
 
-Thanks to the people outside the project who have sent improvements, all of which are merged:
+Thank you to everyone outside the project who has sent improvements. Every pull request listed here is merged.
 
-- [@tusharteji](https://github.com/tusharteji) added `CompileResult.to_dict()` and used it for the CLI's `--json` output (#5).
-- [@CodeByPeace](https://github.com/CodeByPeace) added CLI tests for an unknown policy name and the `--speech-act` gate (#6), and made the CLI exit cleanly when `--policy` can't be read (#15).
-- [@dipesh-singh07](https://github.com/dipesh-singh07) wrote the README's CLI reference (#12), fixed the 5-minute quickstart's file paths (#13), and added tests for the CLI's plain-text output (#14).
+- [@tusharteji](https://github.com/tusharteji) added `CompileResult.to_dict()` and used it for the CLI's `--json` output ([#5](https://github.com/sudheervallandas/predict-then-compile/pull/5)).
+- [@CodeByPeace](https://github.com/CodeByPeace) added CLI tests for an unknown policy name and the `--speech-act` gate ([#6](https://github.com/sudheervallandas/predict-then-compile/pull/6)), and made the CLI exit cleanly when `--policy` can't be read ([#15](https://github.com/sudheervallandas/predict-then-compile/pull/15)).
+- [@dipesh-singh07](https://github.com/dipesh-singh07) wrote the README's CLI reference ([#12](https://github.com/sudheervallandas/predict-then-compile/pull/12)), fixed the 5-minute quickstart's file paths ([#13](https://github.com/sudheervallandas/predict-then-compile/pull/13)), and added tests for the CLI's plain-text output ([#14](https://github.com/sudheervallandas/predict-then-compile/pull/14)).
+- [@Shubham-Mohite7](https://github.com/Shubham-Mohite7) added tests for the `drivers_all` and `drivers_none` rule conditions ([#17](https://github.com/sudheervallandas/predict-then-compile/pull/17)).
+- [@exitliqllm](https://github.com/exitliqllm) changed the CLI's error hint so a rejected risk record points to `--no-strict-input` instead of the Python argument `strict_input=False` ([#20](https://github.com/sudheervallandas/predict-then-compile/pull/20)).
 
 New here? The issues labeled [`good first issue`](https://github.com/sudheervallandas/predict-then-compile/labels/good%20first%20issue) are a good place to start, and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to set up and open a pull request.
 

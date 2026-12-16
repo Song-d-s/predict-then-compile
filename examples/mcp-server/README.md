@@ -4,6 +4,7 @@
 
 ```bash
 pip install -e "../../[mcp]"  # from examples/mcp-server in this checkout
+# If you copied just this folder, use: pip install "predict-then-compile[mcp]"
 python test_client.py                                # starts the server over stdio and calls it
 PTC_POLICY=enterprise-strict-demo python ptc_mcp_server.py   # run it for a host (stdio)
 PTC_POLICY=./my-policy.yaml python ptc_mcp_server.py         # your own policy file
