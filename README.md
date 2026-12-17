@@ -38,6 +38,8 @@ Because the policy is data and the compiler is deterministic, the same risk reco
 
 Requires Python 3.9+.
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sudheervallandas/predict-then-compile/blob/main/notebooks/quickstart.ipynb) Run this quickstart in your browser, no install needed.
+
 ```bash
 pip install predict-then-compile
 ```
@@ -93,6 +95,8 @@ log.write(json.dumps(record) + "\n")
 The keys are `policy_id`, `version` (the `predict_then_compile` package version), `intervention`, `speech_act_override`, `rationale`, and `fired_rules` (a list of `{"rule_id", "intervention", "description"}` dicts). To gate real tool calls, see [`examples/tool_call_guard.py`](examples/tool_call_guard.py) (uses a toy risk estimator so it runs offline) and [`examples/minimal_example.py`](examples/minimal_example.py). You can also try it in the [browser demo](https://huggingface.co/spaces/sudheervallandas/predict-then-compile).
 
 For a longer walkthrough with your own policy file, see the [5-minute quickstart](docs/QUICKSTART.md).
+
+If you find this useful, a star on the repository helps other people find it.
 
 ## Command line
 
