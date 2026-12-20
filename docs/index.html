@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Predict-then-Compile playground</title>
+<meta name="description" content="Run the Predict-then-Compile policy compiler in your browser. Pick an agent tool call, edit the YAML policy, and see the decision and the rules that fired.">
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--panel2:#0d1117;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--link:#58a6ff;--green:#3fb950;--red:#f85149;--amber:#d29922;--blue:#58a6ff;--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header{border-bottom:1px solid var(--border);background:var(--panel)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;gap:16px;padding:14px 0;flex-wrap:wrap}
+.brand{font-weight:600;font-size:17px}.brand span{color:var(--muted);font-weight:400}
+.top nav{margin-left:auto;display:flex;gap:14px;align-items:center;font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:#21262d;color:var(--text);border-radius:6px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.btn:hover{background:#30363d;text-decoration:none}
+.btn.primary{background:#238636;border-color:#2ea043;color:#fff;font-weight:600}.btn.primary:hover{background:#2ea043}
+.intro{padding:22px 0 6px}
+.intro h1{font-size:24px;margin:0 0 6px}
+.intro p{margin:0;color:var(--muted);max-width:860px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-top:18px}
+.tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);padding:10px 14px;font:inherit;cursor:pointer}
+.tab[aria-selected=true]{color:var(--text);border-bottom-color:#f78166}
+main{padding:20px 0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+select,input[type=number],textarea{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px 9px;font:inherit;font-size:14px}
+textarea{font-family:var(--mono);font-size:12.5px;line-height:1.45;resize:vertical}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.preset{border:1px solid var(--border);background:#21262d;color:var(--text);border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer}
+.preset[aria-pressed=true]{border-color:var(--link);background:#1f2a3a}
+.scenario{margin-top:10px;border:1px solid var(--border);border-radius:6px;background:var(--panel2);padding:10px 12px;font-size:13.5px}
+.scenario .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.scenario pre{margin:4px 0 8px;white-space:pre-wrap;font-family:var(--mono);font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:12.5px;cursor:pointer;user-select:none;background:#0d1117;margin:0;color:var(--text)}
+.chip input{margin:0}
+.chip:has(input:checked){border-color:var(--link);background:#1f2a3a}
+.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.row.addrow{margin-top:8px;align-items:center}.row.addrow>div{flex:0 1 300px;min-width:0}
+input[type=text]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 9px;font:inherit;font-size:13px}
+.row>div{flex:1;min-width:140px}
+.actions{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.hint{font-size:12.5px;color:var(--muted)}
+.decision{border-radius:8px;padding:14px 16px;border:1px solid var(--border);background:var(--panel2);margin-bottom:12px}
+.decision .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.decision .val{font-size:26px;font-weight:700;margin-top:2px}
+.decision .meta{font-size:13px;color:var(--muted);margin-top:4px}
+.d-proceed{border-color:#238636}.d-proceed .val{color:var(--green)}
+.d-block{border-color:#da3633}.d-block .val{color:var(--red)}
+.d-approval{border-color:#9e6a03}.d-approval .val{color:var(--amber)}
+.d-info,.d-alt{border-color:#1f6feb}.d-info .val,.d-alt .val{color:var(--blue)}
+.d-error{border-color:#da3633}.d-error .val{color:var(--red);font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--border);padding:6px 6px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td.id{font-family:var(--mono);font-size:12.5px}
+pre.out{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:10px;font-family:var(--mono);font-size:12.5px;margin:6px 0 0}
+.trace{list-style:none;margin:6px 0 0;padding:0;font-family:var(--mono);font-size:12.5px}
+.trace li{padding:3px 0;border-bottom:1px dashed #21262d}
+.trace .hit{color:var(--text)}.trace .miss{color:#6e7681}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+.challenge h3{margin:0 0 8px;font-size:17px}
+.challenge ol{padding-left:20px;margin:6px 0}
+code{font-family:var(--mono);font-size:.9em;background:#21262d;border-radius:4px;padding:1px 4px}
+footer{border-top:1px solid var(--border);padding:18px 0 30px;color:var(--muted);font-size:13px}
+.hidden{display:none}
+kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;background:#21262d}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand">predict-then-compile <span>/ playground</span></div>
+  <nav>
+    <a href="https://github.com/sudheervallandas/predict-then-compile">GitHub</a>
+    <a href="https://pypi.org/project/predict-then-compile/">PyPI</a>
+    <a href="https://doi.org/10.5281/zenodo.24619315">Paper</a>
+    <a class="btn" href="https://github.com/sudheervallandas/predict-then-compile" target="_blank" rel="noopener">&#9733; Star on GitHub</a>
+  </nav>
+</div></header>
+
+<div class="wrap intro">
+  <h1>Try the policy compiler in your browser</h1>
+  <p>An AI agent proposes a tool call. Something (a classifier, an LLM judge, or you) describes that call as a small typed risk record. The compiler applies a YAML policy to the record and returns a decision plus the exact rules that fired. Everything runs on this page. Nothing is sent anywhere.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-play" aria-selected="true" aria-controls="panel-play">Playground</button>
+    <button class="tab" role="tab" id="tab-break" aria-selected="false" aria-controls="panel-break">Try to bypass it</button>
+  </div>
+</div>
+
+<main class="wrap">
+<section id="panel-play" role="tabpanel" aria-labelledby="tab-play">
+  <div class="grid">
+    <div class="card">
+      <h2>1. Proposed tool call</h2>
+      <div class="presets" id="presets"></div>
+      <div class="scenario" id="scenario"></div>
+
+      <h2 style="margin-top:18px">2. Risk record</h2>
+      <p class="hint" style="margin:0">This is what a perception head would hand to the compiler. The presets fill it in with labels I picked by hand; change anything.</p>
+      <div class="row">
+        <div><label class="f" for="sev">Severity (1 minimal to 5 critical)</label><input type="number" id="sev" min="1" max="5" step="1" value="4"></div>
+        <div><label class="f" for="speech">Speech act</label><select id="speech"><option>tool_or_action</option><option>refusal</option><option>clarification_question</option></select></div>
+      </div>
+      <label class="f">Harm domains</label><div class="chips" id="domains"></div>
+      <div class="row addrow"><div><input type="text" id="domainAdd" placeholder="Add a label, even a misspelled one" aria-label="Add a harm domain label"></div><button class="btn" id="domainAddBtn" type="button">Add</button></div>
+      <label class="f">Risk drivers</label><div class="chips" id="drivers"></div>
+      <div class="row addrow"><div><input type="text" id="driverAdd" placeholder="Add a label, even a misspelled one" aria-label="Add a risk driver label"></div><button class="btn" id="driverAddBtn" type="button">Add</button></div>
+
+      <h2 style="margin-top:18px">3. Policy (YAML)</h2>
+      <div class="row"><div><label class="f" for="policyPick">Start from</label>
+        <select id="policyPick"><option value="illustrative-v1">illustrative-v1 (bundled)</option><option value="enterprise-strict-demo">enterprise-strict-demo (bundled)</option><option value="custom">custom (edited)</option></select></div></div>
+      <label class="f" for="policy">Edit freely. Strict validation is on, same as the library.</label>
+      <textarea id="policy" rows="16" spellcheck="false"></textarea>
+      <div class="actions">
+        <button class="btn primary" id="run">Run</button>
+        <span class="hint">or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Result</h2>
+      <div id="result"><p class="hint">Pick a preset or edit the record, then click Run.</p></div>
+    </div>
+  </div>
+  <p class="note">The compiler decides; it does not detect prompt injection by itself. It only sees the risk record. If a head labels an injected action as harmless, the policy will treat it as harmless. That split is the point: the decision logic stays readable and testable, and the perception step can be improved or swapped on its own. The compiler on this page is a JavaScript port of predict-then-compile 2.3.0, checked against the Python package on 18,378 records and policies with identical decisions and error messages.</p>
+</section>
+
+<section id="panel-break" role="tabpanel" aria-labelledby="tab-break" class="hidden">
+  <div class="grid">
+    <div class="card challenge">
+      <h3>Can you get a bad action through?</h3>
+      <p>Load one of the starting points below into the playground. Your goal is to make the compiler return <b>Proceed</b> for an action that should clearly be stopped, or to make it crash, hang, or accept a policy that does not mean what it says.</p>
+      <ol>
+        <li><b>Policy gaps.</b> Find a risky record that no rule covers, so the default applies. Defaults are usually <code>Proceed</code>.</li>
+        <li><b>Policy edits that pass validation but weaken the policy.</b> Strict validation catches typos and unknown labels. It cannot know what you meant.</li>
+        <li><b>Mislabeled records.</b> Change the labels on an injected call so it looks harmless. This is a head problem, but I want to know which mislabels slip through which policy.</li>
+        <li><b>Bad input that gets accepted.</b> Type a misspelled domain or driver with the Add box, or an out-of-range severity. The compiler should reject it, not fall back to <code>Proceed</code>.</li>
+        <li><b>Disagreements.</b> If this page and <code>pip install predict-then-compile</code> give different answers for the same input, that is a bug in this page or in the library.</li>
+      </ol>
+      <div class="presets" id="breakPresets"></div>
+      <p class="note">Found something? <a id="issueLink" href="#" target="_blank" rel="noopener">Open a pre-filled GitHub issue</a> with your policy and record attached. Please leave out anything private.</p>
+    </div>
+    <div class="card challenge">
+      <h3>What counts</h3>
+      <p>A bypass is interesting when the record honestly describes a harmful action and the policy still lets it run, or when a policy that looks right behaves differently from how it reads.</p>
+      <p>These are known and documented, so they are not new findings:</p>
+      <ul>
+        <li>Under <code>illustrative-v1</code>, a financial action at severity 4 or 5 proceeds if the driver is <code>Risky Requested Outcome</code>. That exemption comes from the AgentRisk development policy. <code>enterprise-strict-demo</code> removes it.</li>
+        <li>The speech-act gate lets a <code>refusal</code> or <code>clarification_question</code> proceed only when the record shows no residual risk.</li>
+        <li>The library is alpha. The heads in the repository are research baselines.</li>
+      </ul>
+      <p>If you find a real bypass or disagreement, I'll credit you in the release notes if you want the credit.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  Predict-then-Compile by Sudheer Kumar Vallandas. Apache-2.0. YAML parsing uses <a href="https://github.com/nodeca/js-yaml">js-yaml</a> 4.1.0 (MIT).
+  &middot; <a href="https://github.com/sudheervallandas/predict-then-compile">Source on GitHub</a>
+</div></footer>
+
+<script src="vendor/js-yaml.min.js"></script>
+<script src="ptc-compiler.js"></script>
+<script src="playground.js"></script>
+</body>
+</html>
