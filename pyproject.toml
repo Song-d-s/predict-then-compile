@@ -52,6 +52,8 @@ mcp = [
 ]
 dev = [
     "pytest>=7.0",
+    "mypy>=1.0",
+    "types-PyYAML",
     "build",
     "twine",
 ]
@@ -78,3 +80,7 @@ predict_then_compile = ["policies/*.yaml", "py.typed"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[[tool.mypy.overrides]]
+module = ["mcp.*", "numpy.*", "joblib.*", "scipy.*", "sklearn.*"]
+ignore_missing_imports = true
