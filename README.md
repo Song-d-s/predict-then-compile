@@ -6,8 +6,13 @@
 [![PyPI downloads](https://img.shields.io/pypi/dm/predict-then-compile.svg)](https://pypistats.org/packages/predict-then-compile)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Demo-Hugging%20Face%20Space-yellow)](https://huggingface.co/spaces/sudheervallandas/predict-then-compile)
+[![Playground](https://img.shields.io/badge/Playground-browser-2ea043)](https://sudheervallandas.github.io/predict-then-compile/)
 
 **Guardrail decisions for AI agents that you can audit, explain, and change by editing a YAML file, without retraining a model.**
+
+[![Terminal session: a prompt-injected send_email call is blocked and the rules that fired are listed](docs/images/terminal-demo.svg)](https://sudheervallandas.github.io/predict-then-compile/)
+
+Try it in the browser, no install: **[playground](https://sudheervallandas.github.io/predict-then-compile/)**. Pick a tool call, edit the YAML policy, and see the decision and the rules that fired. There is also a [Try to bypass it](https://sudheervallandas.github.io/predict-then-compile/#break) tab if you want to look for gaps.
 
 Predict-then-Compile splits a guardrail into two parts. A *perception head* (any classifier or LLM you choose) predicts a typed risk record for a proposed agent action. A small *deterministic compiler* then applies a versioned YAML policy to that record and returns an intervention plus the exact rules that fired.
 
